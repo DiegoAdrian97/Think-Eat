@@ -8,6 +8,9 @@
     "pr": "",
     "sessionUrl": false
   },
+  "enabledMcpjsonServers": [
+    "playwright"
+  ],
   "permissions": {
     "allow": [
       "Bash(npm run *)",
