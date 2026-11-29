@@ -19,11 +19,11 @@ sintaxis_backend() {
 }
 declare -A COMANDOS=(
   ["preparar dependencias"]="preparar"
-  ["npm run lint --prefix frontend"]="npm run lint --prefix frontend"
-  ["npm run build --prefix frontend"]="npm run build --prefix frontend"
+  ["lint frontend (oxlint)"]="(cd frontend && node node_modules/oxlint/bin/oxlint)"
+  ["build frontend (vite)"]="(cd frontend && node node_modules/vite/bin/vite.js build)"
   ["node --check backend"]="sintaxis_backend"
 )
-NOMBRES=("preparar dependencias" "npm run lint --prefix frontend" "npm run build --prefix frontend" "node --check backend")
+NOMBRES=("preparar dependencias" "lint frontend (oxlint)" "build frontend (vite)" "node --check backend")
 
 ENTRADA=$(cat)
 campo() {
