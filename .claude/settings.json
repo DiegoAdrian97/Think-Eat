@@ -1,11 +1,24 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "env": {
+    "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet"
+  },
   "attribution": {
     "commit": "",
     "pr": "",
     "sessionUrl": false
   },
   "permissions": {
+    "allow": [
+      "Bash(npm run *)",
+      "Bash(npm test *)",
+      "Bash(node node_modules/vite/bin/vite.js *)",
+      "Bash(node node_modules/oxlint/bin/oxlint *)",
+      "Bash(node database/generador/generar.js)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)"
+    ],
     "deny": [
       "Read(./**/.env)",
       "Read(./**/.env.local)",
@@ -17,7 +30,9 @@
       "Read(./**/.venv/**)",
       "Read(./**/__pycache__/**)",
       "Read(./**/package-lock.json)",
-      "Read(./**/*.min.js)"
+      "Read(./**/*.min.js)",
+      "Bash(git diff *--output*)",
+      "Bash(git log *--output*)"
     ]
   }
 }

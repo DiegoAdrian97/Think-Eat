@@ -1,22 +1,26 @@
-# Think&Eat — instrucciones para Claude
+# Think&Eat — sugiere comidas argentinas según lo que hay en la heladera
 
-- Responder en español rioplatense, corto y al punto.
+Responder en español rioplatense, corto. Forma de trabajo: `.claude/rules/forma-de-trabajo.md`.
 
-## Proyecto
-App web que sugiere comidas argentinas (almuerzos y cenas) según lo que hay en la heladera.
-- `frontend/`: React + MUI con Vite. Lint: `npm run lint --prefix frontend`. Build: `npm run build --prefix frontend`.
-- `backend/`: Node + Express + Sequelize; base en Supabase (PostgreSQL).
-- `database/`: generador de datos (`npm run datos`).
-- Instalar todo: `npm run instalar`. Levantar todo: `npm run dev`.
-- Deploy en Vercel (frontend y backend).
-- No hay tests automáticos todavía: verificá con lint y build.
+## Comandos (desde la raíz)
+- Instalar todo: `npm run instalar` (raíz + backend + frontend; no hay workspaces).
+- Dev: `npm run dev` (concurrently: API en 3001 y web en 5173, proxy `/api` → 3001).
+- Build: `npm run build --prefix frontend` (el backend no compila).
+- Lint: `npm run lint --prefix frontend` (oxlint, no ESLint).
+- Tests: no hay. Verificá con lint + build.
+- Datos: `npm run datos` regenera `database/02_datos.sql` desde `database/generador/`. Imágenes: `npm run imagenes --prefix backend` (opcional).
+
+## Stack
+- Frontend: ESM, React 19, MUI 9, framer-motion, Vite 8, fuentes por `@fontsource-variable` (Figtree, Bricolage Grotesque).
+- Backend: CommonJS, Node ≥ 18, Express 4 (no 5), Sequelize 6 + pg contra Supabase (PostgreSQL).
+- Deploy: Vercel (front y back). No hay `vercel.json`: la config vive en el panel de Vercel.
+
+## Trampas
+- `backend/src/index.js` exporta `app` y solo hace `listen` si se corre directo: Vercel lo importa. No muevas el `listen` fuera del `if`.
+- `02_datos.sql` es generado: no lo edites a mano. Conserva lo creado desde la app (Id ≥ 1000) y hace upsert por Id.
+- DB: SSL con `rejectUnauthorized: false` (apagable con `DB_SSL=false`); pool de 2 en Vercel, 10 local. La contraseña de `DATABASE_URL` se codifica sola.
 - SQL Server se sacó del proyecto: no volver a agregarlo.
+- Windows: el `&` de `F:\Think&Eat` rompe todo `npm run` (cmd.exe). Llamá a node directo: en `frontend/` `node node_modules/vite/bin/vite.js [build]` y `node node_modules/oxlint/bin/oxlint`; en `backend/` `node src/index.js`; en la raíz `node database/generador/generar.js`.
+- En `sx`, `borderRadius` numérico se multiplica por `shape.borderRadius` (14): `borderRadius: 2` = 28px. Usá strings (`'12px'`) o 999.
 
-# Equipo de modelos (Opus líder)
-
-Sos el líder del proyecto: cuidás la calidad, las buenas prácticas y la seguridad.
-- Leer y explorar varios archivos → subagente `Explore` (Haiku). Si ya sabés qué archivo mirar, leelo directo.
-- Escribir código → subagente `implementer` (Sonnet), con un plan concreto: archivos, cambios y cómo probar.
-- Metete solo si `implementer` se traba o la revisión encuentra problemas. Lo trivial, hacelo directo.
-- Al final revisá el diff (calidad y seguridad) y corré tests y lint.
-- Commits a nombre de Diego, sin firma y sin `Co-Authored-By`.
+@docs/design-tokens.md
