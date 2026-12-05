@@ -20,7 +20,7 @@ import { detectarEquivalente } from '../utils/texto'
 import { colores } from '../theme'
 
 // Unidades que tienen sentido como "unidad habitual" de un ingrediente nuevo
-const HABITUALES = ['u', 'g', 'ml', 'atado', 'paquete', 'lata', 'caja', 'feta', 'diente']
+const HABITUALES = ['u', 'g', 'ml', 'atado', 'paquete', 'lata', 'caja', 'feta', 'diente', 'docena']
 
 export default function DialogoNuevoIngrediente({ abierto, nombreInicial, categorias, unidades, ingredientes = [], onCerrar, onCrear }) {
   const [nombre, setNombre] = useState('')

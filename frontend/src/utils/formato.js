@@ -26,7 +26,7 @@ export function textoTamanio(tamanio, cantidad = 1, nombre = '') {
     sing = sing.replace(/o$/, 'a')
     plur = plur.replace(/os$/, 'as')
   }
-  return cantidad === 1 ? sing : plur
+  return cantidad <= 1 ? sing : plur
 }
 
 /**
