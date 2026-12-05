@@ -30,4 +30,15 @@ function formasDeIngrediente(ing) {
   return formas;
 }
 
-module.exports = { normalizar, singular, formasDeIngrediente };
+/** ¿El nombre escrito (en singular o plural) nombra a este ingrediente, a su plural o a un sinónimo? */
+function nombraA(ing, nombre) {
+  const n = normalizar(nombre);
+  const formas = formasDeIngrediente(ing);
+  return [
+    n,
+    n.split(' ').map(singular).join(' '),
+    n.split(' ').map((w) => w.replace(/s$/, '')).join(' '), // "camotes" -> "camote" (singular() da "camot")
+  ].some((f) => formas.has(f));
+}
+
+module.exports = { normalizar, singular, formasDeIngrediente, nombraA };

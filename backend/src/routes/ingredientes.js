@@ -1,7 +1,7 @@
 const router = require('express').Router();
 const { Ingrediente, Categoria, Unidad } = require('../models');
 const { async_, ErrorHttp } = require('../middlewares/errores');
-const { normalizar, singular, formasDeIngrediente } = require('../services/texto');
+const { nombraA } = require('../services/texto');
 const { limpiarCache } = require('../services/sugerencias');
 
 const include = [
@@ -38,14 +38,8 @@ router.post('/', async_(async (req, res) => {
   if (!unidad || unidad.tipo === 'libre') throw new ErrorHttp(400, 'Elegí una unidad válida.');
 
   // ¿Ya existe con ese nombre, su plural o un sinónimo?
-  const buscado = normalizar(limpio);
-  const enSingular = buscado.split(' ').map(singular).join(' ');
-  const sinS = buscado.split(' ').map((w) => w.replace(/s$/, '')).join(' ');
   const todos = await Ingrediente.findAll({ attributes: ATRIBUTOS, include });
-  const existente = todos.find((ing) => {
-    const formas = formasDeIngrediente(ing);
-    return formas.has(buscado) || formas.has(enSingular) || formas.has(sinS);
-  });
+  const existente = todos.find((ing) => nombraA(ing, limpio));
   if (existente) {
     throw new ErrorHttp(409, `"${existente.nombre}" ya está en la lista.`, { ingrediente: existente });
   }
