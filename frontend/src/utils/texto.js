@@ -31,14 +31,17 @@ export function formas(ing) {
   return set
 }
 
+/** Variantes de lo escrito para comparar: tal cual, en singular y sin la "s" final ("camotes" -> "camote"; singular() da "camot") */
+export function variantes(consulta) {
+  const q = normalizar(consulta)
+  return [...new Set([q, singularFrase(q), q.split(' ').map((w) => w.replace(/s$/, '')).join(' ')])]
+}
+
 /** Filtro del buscador: ignora acentos, mayúsculas, plurales y busca en sinónimos */
 export function coincide(ing, consulta) {
-  const q = normalizar(consulta)
-  if (!q) return true
-  const qs = singularFrase(q)
-  for (const f of formas(ing)) {
-    if (f.includes(q) || f.includes(qs)) return true
-  }
+  const vs = variantes(consulta)
+  if (!vs[0]) return true
+  for (const f of formas(ing)) if (vs.some((v) => f.includes(v))) return true
   return false
 }
 

@@ -5,7 +5,7 @@
  *   "una docena de huevos"      -> Huevo, 1 docena
  *   "leche 1 litro"             -> Leche, 1 l
  */
-import { normalizar, singular, formas } from './texto'
+import { normalizar, singular, formas } from './texto.js'
 
 const NUMEROS = {
   un: 1, una: 1, uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10,
@@ -40,28 +40,32 @@ const TAMANIOS = {
 
 const RELLENO = new Set(['de', 'del', 'la', 'el', 'los', 'las', 'con', 'y', 'tengo', 'hay', 'aprox', 'aproximadamente', 'mas', 'o', 'menos'])
 
-function buscarIngrediente(texto, ingredientes) {
-  const t = normalizar(texto)
-  if (!t) return null
-  const ts = t.split(' ').map(singular).join(' ')
-  // 1) Coincidencia exacta con nombre, plural o sinónimo
-  for (const ing of ingredientes) {
-    const f = formas(ing)
-    if (f.has(t) || f.has(ts)) return ing
+function buscarIngrediente(textos, ingredientes) {
+  const vars = [...new Set(textos.map(normalizar).filter(Boolean))].map((t) => ({ t, ts: t.split(' ').map(singular).join(' ') }))
+  if (!vars.length) return null
+  // 1) Coincidencia exacta con nombre, plural o sinónimo (gana la variante con relleno: "aceite de oliva")
+  for (const { t, ts } of vars) {
+    for (const ing of ingredientes) {
+      const f = formas(ing)
+      if (f.has(t) || f.has(ts)) return ing
+    }
   }
   // 2) La forma más larga contenida en el texto ("carne picada especial" -> Carne picada)
   let mejor = null
   let largo = 0
-  for (const ing of ingredientes) {
-    for (const f of formas(ing)) {
-      if (f.length > largo && f.length >= 3 && (` ${ts} `.includes(` ${f} `) || ` ${t} `.includes(` ${f} `))) {
-        mejor = ing
-        largo = f.length
+  for (const { t, ts } of vars) {
+    for (const ing of ingredientes) {
+      for (const f of formas(ing)) {
+        if (f.length > largo && f.length >= 3 && (` ${ts} `.includes(` ${f} `) || ` ${t} `.includes(` ${f} `))) {
+          mejor = ing
+          largo = f.length
+        }
       }
     }
   }
   if (mejor) return mejor
   // 3) Una forma que empiece con lo escrito ("zapalli" -> Zapallito)
+  const t = normalizar(textos[textos.length - 1])
   if (t.length >= 3) {
     return ingredientes.find((ing) => [...formas(ing)].some((f) => f.startsWith(t))) ?? null
   }
@@ -69,7 +73,9 @@ function buscarIngrediente(texto, ingredientes) {
 }
 
 export function interpretar(texto, ingredientes, unidades) {
-  const limpio = normalizar(texto).replace(/(\d),(\d)/g, '$1.$2')
+  const limpio = normalizar(texto)
+    .replace(/\b([1-9]\d{0,2})[.,](\d{3})(?=\s*(?:g|gr|grs|gramos?|ml|cc|mililitros?)\b)/g, '$1$2')
+    .replace(/(\d),(\d)/g, '$1.$2')
   if (!limpio) return null
   const tokens = limpio.match(/\d+\/\d+|\d+(?:\.\d+)?|[a-zñ]+/g) ?? []
 
@@ -77,6 +83,7 @@ export function interpretar(texto, ingredientes, unidades) {
   let abrev = null
   let tamanio = null
   const resto = []
+  const conRelleno = []
 
   for (let i = 0; i < tokens.length; i++) {
     const tok = tokens[i]
@@ -101,6 +108,7 @@ export function interpretar(texto, ingredientes, unidades) {
       // "l" o "u" sueltas solo cuentan si vienen después de un número
       if ((tok === 'l' || tok === 'u' || tok === 'g') && cantidad === null) {
         resto.push(tok)
+        conRelleno.push(tok)
         continue
       }
       abrev = UNIDADES[tok]
@@ -110,10 +118,13 @@ export function interpretar(texto, ingredientes, unidades) {
       tamanio = TAMANIOS[tok]
       continue
     }
+    conRelleno.push(tok)
     if (!RELLENO.has(tok)) resto.push(tok)
   }
+  while (conRelleno.length && RELLENO.has(conRelleno[0])) conRelleno.shift()
+  while (conRelleno.length && RELLENO.has(conRelleno[conRelleno.length - 1])) conRelleno.pop()
 
-  const ingrediente = buscarIngrediente(resto.join(' '), ingredientes)
+  const ingrediente = buscarIngrediente([conRelleno.join(' '), resto.join(' ')], ingredientes)
   const unidad = abrev
     ? unidades.find((u) => u.abreviatura === abrev)
     : unidades.find((u) => u.id === ingrediente?.unidadDefaultId)
@@ -125,7 +136,7 @@ export function interpretar(texto, ingredientes, unidades) {
 
   return {
     ingrediente,
-    textoIngrediente: resto.join(' '),
+    textoIngrediente: conRelleno.join(' '),
     cantidad: cantidadFinal,
     unidad: unidad ?? null,
     tamanio: ingrediente?.tieneTamanio && unidad?.tipo === 'conteo' ? (tamanio ?? 'mediano') : null,

@@ -7,7 +7,7 @@ Responder en español rioplatense, corto. Forma de trabajo: `.claude/rules/forma
 - Dev: `npm run dev` (concurrently: API en 3001 y web en 5173, proxy `/api` → 3001).
 - Build: `npm run build --prefix frontend` (el backend no compila).
 - Lint: `npm run lint --prefix frontend` (oxlint, no ESLint).
-- Tests: `npm test --prefix backend` (node:test, sin base). Front: lint + build.
+- Tests: `npm test --prefix backend` (node:test, sin base) y `npm test --prefix frontend` (node:test, utils). Front: lint + build.
 - Datos: `npm run datos` regenera `database/02_datos.sql` desde `database/generador/`. Imágenes: `npm run imagenes --prefix backend` (opcional).
 
 ## Stack

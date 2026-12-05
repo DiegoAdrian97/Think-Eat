@@ -6,7 +6,7 @@ import AddRoundedIcon from '@mui/icons-material/AddRounded'
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded'
 import InputAdornment from '@mui/material/InputAdornment'
 import ImagenAlimento from './ImagenAlimento'
-import { coincide, relevancia, normalizar, formas, singularFrase } from '../utils/texto'
+import { coincide, relevancia, formas, variantes } from '../utils/texto'
 import { colores } from '../theme'
 
 const NUEVO = '__nuevo__'
@@ -22,10 +22,8 @@ export default function SelectorIngrediente({ ingredientes, valor, onCambiar, on
       .filter((o) => coincide(o, q))
       // mantenemos el orden por categoría (para los grupos) y dentro de cada una, lo más parecido primero
       .sort((a, b) => (a.categoria?.orden ?? 0) - (b.categoria?.orden ?? 0) || relevancia(a, q) - relevancia(b, q) || orden.get(a.id) - orden.get(b.id))
-    const qn = normalizar(q)
-    const qs = singularFrase(qn)
-    const qsinS = qn.split(' ').map((w) => w.replace(/s$/, '')).join(' ')
-    const exacto = opciones.some((o) => formas(o).has(qn) || formas(o).has(qs) || formas(o).has(qsinS))
+    const vs = variantes(q)
+    const exacto = opciones.some((o) => vs.some((v) => formas(o).has(v)))
     return exacto ? encontrados : [...encontrados, { id: NUEVO, nombre: q, nuevo: true }]
   }
 
