@@ -233,11 +233,17 @@ ALTER TABLE "Recetas" ADD COLUMN IF NOT EXISTS "FechaAlta" timestamptz NOT NULL 
 ALTER TABLE "RecetaPasos" ADD COLUMN IF NOT EXISTS "Fuego" varchar(30);
 ALTER TABLE "RecetaPasos" ADD COLUMN IF NOT EXISTS "Tapa" varchar(20);
 
--- 2) Si cargaste desde la app un ingrediente que ahora viene en la lista base,
---    tu versión pasa a apuntar a la base (así no se duplica el nombre)
+-- 2) Si cargaste desde la app un ingrediente o una comida que ahora viene en la lista base,
+--    tu versión pasa a llamarse "(mío)" / "(mía)" (así no se duplica el nombre)
 UPDATE "Ingredientes" SET "Nombre" = "Nombre" || ' (mío)'
 WHERE "EsPersonalizado" = true AND lower("Nombre") IN (
 ${ingredientes.map((x) => `  ${ps(x.nombre.toLowerCase())}`).join(',\n')}
+);
+
+-- Lo mismo con tus comidas: si una se llama igual que una receta base, pasa a "(mía)"
+UPDATE "Recetas" SET "Nombre" = "Nombre" || ' (mía)'
+WHERE "EsPersonalizada" = true AND lower("Nombre") IN (
+${recetas.map((x) => `  ${ps(x.nombre.toLowerCase())}`).join(',\n')}
 );
 `);
 
