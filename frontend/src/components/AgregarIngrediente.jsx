@@ -45,19 +45,26 @@ export default function AgregarIngrediente({ catalogo, edicion, onAgregar, onGua
   const unidad = unidades.find((u) => u.id === form.unidadId)
   const muestraTamanio = Boolean(form.ingrediente?.tieneTamanio && unidad?.tipo === 'conteo')
 
-  // Al editar un item de la heladera, se carga en el formulario
+  // Al editar un item de la heladera, se carga en el formulario (solo cuando cambia el item, no cuando se crea un ingrediente)
+  const [edicionCargada, setEdicionCargada] = useState(null)
+  if (edicion !== edicionCargada) {
+    setEdicionCargada(edicion)
+    if (edicion) {
+      setForm({
+        ingrediente: porId.get(edicion.ingredienteId) ?? null,
+        cantidad: String(edicion.cantidad),
+        unidadId: edicion.unidadId,
+        tamanio: edicion.tamanio ?? 'mediano',
+      })
+      setTexto('')
+      setErrores({})
+    }
+  }
   useEffect(() => {
-    if (!edicion) return
-    setForm({
-      ingrediente: porId.get(edicion.ingredienteId) ?? null,
-      cantidad: String(edicion.cantidad),
-      unidadId: edicion.unidadId,
-      tamanio: edicion.tamanio ?? 'mediano',
-    })
-    setTexto('')
-    setErrores({})
-    setTimeout(() => cantidadRef.current?.focus(), 50)
-  }, [edicion, porId])
+    if (!edicion) return undefined
+    const t = setTimeout(() => cantidadRef.current?.focus(), 50)
+    return () => clearTimeout(t)
+  }, [edicion])
 
   const elegirIngrediente = (ing) => {
     setErrores((e) => ({ ...e, ingrediente: null }))
