@@ -56,9 +56,9 @@ function Inicial() {
   )
 }
 
-export default function Sugerencias({ estado, resultado, pagina, desactualizado, error, onMas, onReiniciar, onActualizar, onAbrir }) {
+export default function Sugerencias({ estado, resultado, pagina, desactualizado, error, onMas, onReiniciar, onActualizar, onReintentar, onAbrir }) {
   const sugerencias = resultado?.sugerencias ?? []
-  const vistas = (pagina - 1) * 5 + sugerencias.length
+  const vistas = resultado ? resultado.total - resultado.restantes : 0
 
   return (
     <Box component="section" aria-labelledby="titulo-ideas" aria-live="polite" aria-busy={estado === 'cargando'}>
@@ -87,7 +87,7 @@ export default function Sugerencias({ estado, resultado, pagina, desactualizado,
       {estado === 'inicial' && <Inicial />}
       {estado === 'cargando' && <Esqueletos />}
       {estado === 'error' && (
-        <Alert severity="error" variant="outlined" sx={{ borderRadius: '14px' }} action={<Button color="inherit" size="small" onClick={onActualizar}>Reintentar</Button>}>
+        <Alert severity="error" variant="outlined" sx={{ borderRadius: '14px' }} action={<Button color="inherit" size="small" onClick={onReintentar}>Reintentar</Button>}>
           {error}
         </Alert>
       )}

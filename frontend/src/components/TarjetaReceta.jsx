@@ -9,7 +9,7 @@ import { colores } from '../theme'
 
 const MotionDiv = motion.div
 
-export const variantesTarjeta = {
+const variantesTarjeta = {
   oculta: { opacity: 0, y: 28, scale: 0.97 },
   visible: { opacity: 1, y: 0, scale: 1, transition: { type: 'spring', stiffness: 260, damping: 26 } },
   saliendo: { opacity: 0, y: -16, scale: 0.98, transition: { duration: 0.2 } },

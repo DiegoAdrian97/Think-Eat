@@ -68,7 +68,7 @@ export default function App() {
         error: null,
       })
     } catch (e) {
-      setBusqueda((b) => ({ ...b, estado: 'error', error: e.message }))
+      setBusqueda((b) => ({ ...b, estado: 'error', error: e.message, reintento: { excluir, pagina } }))
     }
   }, [items, heladera.version])
 
@@ -181,6 +181,7 @@ export default function App() {
                 onMas={masAlternativas}
                 onReiniciar={() => buscar()}
                 onActualizar={() => buscar()}
+                onReintentar={() => buscar(busqueda.reintento)}
                 onAbrir={setRecetaAbierta}
               />
             </Box>
