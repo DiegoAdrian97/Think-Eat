@@ -15,7 +15,7 @@ export function singular(palabra) {
   return p
 }
 
-const singularFrase = (f) => normalizar(f).split(' ').map(singular).join(' ')
+export const singularFrase = (f) => normalizar(f).split(' ').map(singular).join(' ')
 
 /** Formas de nombrar un ingrediente: nombre, plural, sinónimos y sus singulares */
 export function formas(ing) {
