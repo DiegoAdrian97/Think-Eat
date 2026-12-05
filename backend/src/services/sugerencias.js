@@ -191,4 +191,4 @@ async function sugerir({ items = [], excluir = [], limite = 5 }) {
   };
 }
 
-module.exports = { sugerir, limpiarCache, obtenerRecetas };
+module.exports = { sugerir, evaluar, limpiarCache, obtenerRecetas };

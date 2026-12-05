@@ -22,6 +22,17 @@ function manejarErrores(err, req, res, next) {
     console.error('[DB] No se pudo conectar a Supabase:', err.message);
     return res.status(503).json({ error: 'No se pudo conectar a la base de datos. Revisá DATABASE_URL y que el proyecto de Supabase no esté pausado.' });
   }
+  // Errores del cliente que marca express.json (JSON roto 400, cuerpo muy grande 413)
+  if (err.status >= 400 && err.status < 500) {
+    return res.status(err.status).json({ error: 'El pedido tiene datos inválidos.' });
+  }
+  // Postgres: texto donde va un número (22P02) o número fuera de rango (22003)
+  if (['22P02', '22003'].includes(err.parent?.code)) {
+    return res.status(400).json({ error: 'Algún dato no tiene el formato correcto.' });
+  }
+  if (err.name === 'SequelizeUniqueConstraintError') {
+    return res.status(409).json({ error: 'Ya existe uno con ese nombre.' });
+  }
   console.error(err);
   return res.status(500).json({ error: 'Ocurrió un error inesperado en el servidor.' });
 }

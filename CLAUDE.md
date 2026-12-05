@@ -7,7 +7,7 @@ Responder en español rioplatense, corto. Forma de trabajo: `.claude/rules/forma
 - Dev: `npm run dev` (concurrently: API en 3001 y web en 5173, proxy `/api` → 3001).
 - Build: `npm run build --prefix frontend` (el backend no compila).
 - Lint: `npm run lint --prefix frontend` (oxlint, no ESLint).
-- Tests: no hay. Verificá con lint + build.
+- Tests: `npm test --prefix backend` (node:test, sin base). Front: lint + build.
 - Datos: `npm run datos` regenera `database/02_datos.sql` desde `database/generador/`. Imágenes: `npm run imagenes --prefix backend` (opcional).
 
 ## Stack
@@ -20,7 +20,7 @@ Responder en español rioplatense, corto. Forma de trabajo: `.claude/rules/forma
 - `02_datos.sql` es generado: no lo edites a mano. Conserva lo creado desde la app (Id ≥ 1000) y hace upsert por Id.
 - DB: SSL con `rejectUnauthorized: false` (apagable con `DB_SSL=false`); pool de 2 en Vercel, 10 local. La contraseña de `DATABASE_URL` se codifica sola.
 - SQL Server se sacó del proyecto: no volver a agregarlo.
-- Windows: el `&` de `F:\Think&Eat` rompe todo `npm run` (cmd.exe). Llamá a node directo: en `frontend/` `node node_modules/vite/bin/vite.js [build]` y `node node_modules/oxlint/bin/oxlint`; en `backend/` `node src/index.js`; en la raíz `node database/generador/generar.js`.
+- Windows: el `&` de `F:\Think&Eat` rompe todo `npm run` (cmd.exe). Llamá a node directo: en `frontend/` `node node_modules/vite/bin/vite.js [build]` y `node node_modules/oxlint/bin/oxlint`; en `backend/` `node src/index.js` y `node --test`; en la raíz `node database/generador/generar.js`.
 - En `sx`, `borderRadius` numérico se multiplica por `shape.borderRadius` (14): `borderRadius: 2` = 28px. Usá strings (`'12px'`) o 999.
 
 @docs/design-tokens.md

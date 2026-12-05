@@ -162,7 +162,6 @@ La forma más simple es el botón **Agregar comida** de la app. Para sumarlas a 
 |---|---|---|
 | GET | `/api/ingredientes` | Lista de ingredientes con categoría y unidad habitual |
 | POST | `/api/ingredientes` | Crea un ingrediente nuevo `{ nombre, categoriaId, unidadDefaultId, tieneTamanio?, pesoUnidadGr?, equivaleAId? }` |
-| PATCH | `/api/ingredientes/:id` | Cambia a qué ingrediente equivale uno propio `{ equivaleAId }` |
 | GET | `/api/unidades` | Unidades de medida |
 | GET | `/api/categorias` | Categorías de ingredientes |
 | POST | `/api/sugerencias` | `{ items: [{ ingredienteId, cantidad, unidadId, tamanio }], excluir: [ids] }` → 5 recetas |

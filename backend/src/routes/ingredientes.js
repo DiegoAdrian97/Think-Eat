@@ -75,22 +75,4 @@ router.post('/', async_(async (req, res) => {
   res.status(201).json(completo);
 }));
 
-// Cambiar a qué ingrediente equivale uno cargado por la gente
-router.patch('/:id', async_(async (req, res) => {
-  const ing = await Ingrediente.findByPk(req.params.id);
-  if (!ing) throw new ErrorHttp(404, 'No existe ese ingrediente.');
-  if (!ing.esPersonalizado) throw new ErrorHttp(400, 'Solo se pueden modificar los ingredientes agregados desde la app.');
-  const { equivaleAId } = req.body ?? {};
-  let equivalente = null;
-  if (equivaleAId) {
-    equivalente = await Ingrediente.findByPk(equivaleAId);
-    if (!equivalente || equivalente.id === ing.id) throw new ErrorHttp(400, 'Elegí un ingrediente válido.');
-    if (equivalente.equivaleAId) equivalente = await Ingrediente.findByPk(equivalente.equivaleAId);
-  }
-  ing.equivaleAId = equivalente?.id ?? null;
-  await ing.save({ fields: ['equivaleAId'] });
-  limpiarCache();
-  res.json(await Ingrediente.findByPk(ing.id, { attributes: ATRIBUTOS, include }));
-}));
-
 module.exports = router;

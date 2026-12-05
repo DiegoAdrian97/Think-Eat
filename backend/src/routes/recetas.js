@@ -13,12 +13,14 @@ const texto = (v, max) => String(v ?? '').trim().replace(/\s+/g, ' ').slice(0, m
 // body: { items: [{ ingredienteId, cantidad, unidadId, tamanio }], excluir: [recetaId], limite }
 router.post('/sugerencias', async_(async (req, res) => {
   const { items, excluir = [], limite = 5 } = req.body ?? {};
-  if (!Array.isArray(items) || items.length === 0) {
+  // Descartamos lo que no sea un objeto (null, números, textos)
+  const lista = Array.isArray(items) ? items.filter((x) => x && typeof x === 'object') : [];
+  if (lista.length === 0) {
     throw new ErrorHttp(400, 'Agregá al menos un ingrediente para buscar ideas.');
   }
-  if (items.length > 200) throw new ErrorHttp(400, 'Demasiados ingredientes.');
+  if (lista.length > 200) throw new ErrorHttp(400, 'Demasiados ingredientes.');
   const n = Math.min(Math.max(Number(limite) || 5, 1), 10);
-  res.json(await sugerir({ items, excluir: Array.isArray(excluir) ? excluir : [], limite: n }));
+  res.json(await sugerir({ items: lista, excluir: Array.isArray(excluir) ? excluir : [], limite: n }));
 }));
 
 // Categorías de recetas que ya existen (para el formulario)
@@ -68,12 +70,12 @@ router.post('/recetas', async_(async (req, res) => {
   const porciones = Math.round(Number(b.porciones));
   if (!(porciones >= 1 && porciones <= 50)) errores.porciones = 'Indicá para cuántas porciones es (1 a 50).';
   const dificultad = DIFICULTADES.includes(b.dificultad) ? b.dificultad : 'Fácil';
-  const imagenUrl = /^https?:\/\/\S+$/i.test(String(b.imagenUrl ?? '').trim()) ? String(b.imagenUrl).trim().slice(0, 600) : null;
+  const imagenUrl = /^https:\/\/\S+$/i.test(String(b.imagenUrl ?? '').trim()) ? String(b.imagenUrl).trim().slice(0, 600) : null;
 
   // Ingredientes
   const ingIn = Array.isArray(b.ingredientes) ? b.ingredientes.slice(0, 60) : [];
-  const ingIds = [...new Set(ingIn.map((x) => Number(x.ingredienteId)).filter(Boolean))];
-  const uniIds = [...new Set(ingIn.map((x) => Number(x.unidadId)).filter(Boolean))];
+  const ingIds = [...new Set(ingIn.map((x) => Number(x?.ingredienteId)).filter(Boolean))];
+  const uniIds = [...new Set(ingIn.map((x) => Number(x?.unidadId)).filter(Boolean))];
   const [ings, unis] = await Promise.all([
     Ingrediente.findAll({ where: { id: ingIds } }),
     Unidad.findAll({ where: { id: uniIds } }),
@@ -82,7 +84,8 @@ router.post('/recetas', async_(async (req, res) => {
   const uniPorId = new Map(unis.map((u) => [u.id, u]));
   const vistos = new Set();
   const filasIng = [];
-  ingIn.forEach((x, k) => {
+  ingIn.forEach((crudo, k) => {
+    const x = crudo ?? {};
     const ing = ingPorId.get(Number(x.ingredienteId));
     const uni = uniPorId.get(Number(x.unidadId));
     if (!ing || !uni) {
@@ -117,7 +120,8 @@ router.post('/recetas', async_(async (req, res) => {
   // Pasos
   const pasosIn = Array.isArray(b.pasos) ? b.pasos.slice(0, 40) : [];
   const filasPasos = [];
-  pasosIn.forEach((p, k) => {
+  pasosIn.forEach((crudo, k) => {
+    const p = crudo ?? {};
     const titulo = texto(p.titulo, 100);
     const descripcion = String(p.descripcion ?? '').trim().slice(0, 4000);
     if (!descripcion) {
