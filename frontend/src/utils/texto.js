@@ -31,10 +31,10 @@ export function formas(ing) {
   return set
 }
 
-/** Variantes de lo escrito para comparar: tal cual, en singular y sin la "s" final ("camotes" -> "camote"; singular() da "camot") */
+/** Variantes de lo escrito para comparar: tal cual, en singular y sin la "s" final en palabras de más de 3 letras ("camotes" -> "camote"; singular() da "camot") */
 export function variantes(consulta) {
   const q = normalizar(consulta)
-  return [...new Set([q, singularFrase(q), q.split(' ').map((w) => w.replace(/s$/, '')).join(' ')])]
+  return [...new Set([q, singularFrase(q), q.split(' ').map((w) => (w.length > 3 ? w.replace(/s$/, '') : w)).join(' ')])]
 }
 
 /** Filtro del buscador: ignora acentos, mayúsculas, plurales y busca en sinónimos */

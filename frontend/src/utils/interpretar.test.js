@@ -75,3 +75,12 @@ test('coincide con plurales', () => {
   assert.equal(coincide(carnePicada, 'carnes picadas'), true)
   assert.equal(coincide(cebolla, 'cebollas'), true)
 })
+
+test('coincide no rompe con consultas cortas', () => {
+  const lista = [{ nombre: 'Tomate' }, { nombre: 'Arroz' }, { nombre: 'Ananá' }, { nombre: 'Ajo' }]
+  const [tomate, arroz, , ajo] = lista
+  assert.equal(coincide(tomate, 'as'), false)
+  assert.equal(coincide(arroz, 'as'), false)
+  assert.equal(coincide(tomate, 's'), false)
+  assert.equal(coincide(ajo, 'ajos'), true)
+})
